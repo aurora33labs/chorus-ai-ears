@@ -51,11 +51,9 @@ def model_cached() -> bool:
     snap = root / "snapshots"
     if not snap.is_dir():
         return False
-    # Una descarga interrumpida deja la carpeta del snapshot sin pesos (o un blob .incomplete):
-    # eso no cuenta como descargado, o se activaría el modo sin conexión y nunca se completaría.
-    blobs = root / "blobs"
-    if blobs.is_dir() and any(blobs.glob("*.incomplete")):
-        return False
+    # Una descarga interrumpida deja la carpeta del snapshot sin pesos: eso no cuenta como
+    # descargado, o se activaría el modo sin conexión y nunca se completaría. Hugging Face solo
+    # enlaza el archivo en el snapshot al terminarlo; los blobs .incomplete viejos se ignoran.
     for rev in snap.iterdir():
         for pattern in _WEIGHTS:
             for f in rev.glob(pattern):

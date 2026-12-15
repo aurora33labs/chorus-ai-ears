@@ -21,11 +21,11 @@ def test_sin_pesos_no_esta_en_cache(tmp_path, monkeypatch):
     assert stt.model_cached() is False
 
 
-def test_blob_incompleto_no_esta_en_cache(tmp_path, monkeypatch):
+def test_blob_incompleto_viejo_no_bloquea(tmp_path, monkeypatch):
     root, rev = _snapshot(tmp_path, monkeypatch)
     (rev / "model.bin").write_bytes(b"x")
     (root / "blobs" / "deadbeef.incomplete").write_bytes(b"")
-    assert stt.model_cached() is False
+    assert stt.model_cached() is True
 
 
 def test_pesos_completos_estan_en_cache(tmp_path, monkeypatch):
