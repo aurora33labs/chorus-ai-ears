@@ -47,8 +47,25 @@ def model_cached() -> bool:
     if not repo:
         return Path(config.model_for(engine_name())).exists()
     hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
-    snap = hub / f"models--{repo.replace('/', '--')}" / "snapshots"
-    return snap.is_dir() and any(snap.iterdir())
+    root = hub / f"models--{repo.replace('/', '--')}"
+    snap = root / "snapshots"
+    if not snap.is_dir():
+        return False
+    # Una descarga interrumpida deja la carpeta del snapshot sin pesos (o un blob .incomplete):
+    # eso no cuenta como descargado, o se activaría el modo sin conexión y nunca se completaría.
+    blobs = root / "blobs"
+    if blobs.is_dir() and any(blobs.glob("*.incomplete")):
+        return False
+    for rev in snap.iterdir():
+        for pattern in _WEIGHTS:
+            for f in rev.glob(pattern):
+                if f.is_file() and f.stat().st_size > 0:  # is_file sigue el symlink al blob
+                    return True
+    return False
+
+
+# Archivos de pesos: faster-whisper (CTranslate2) y mlx-whisper
+_WEIGHTS = ("model.bin", "*.safetensors", "weights.npz")
 
 
 def get_engine() -> Engine:
