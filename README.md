@@ -84,7 +84,7 @@ This registers Chorus in every AI app it finds on your computer, for all their s
 | `transcribe(path, language?, word_timestamps?)` | Transcribes a local file. Returns the text, language, duration and paths to the txt/srt/vtt/md/json files. |
 | `status()` | Engine, model and device. |
 
-**One model for every session.** All your AI sessions talk to the same Chorus app, so the model is loaded once (not once per chat). If the app is closed, the first request starts it in the background, and it closes itself after 30 minutes without use. Apps that speak MCP over HTTP can also connect straight to `http://127.0.0.1:8765/mcp` while the app is open. Everything stays on your computer: the server only accepts local connections.
+**One model for every session.** All your AI sessions talk to the same Chorus app, so the model is loaded once (not once per chat). If the app is closed, the first request starts it in the background, and it closes itself after 5 minutes without use (`CHORUS_IDLE_MINUTES` changes it). Loading it again takes about 2 seconds with a GPU. Apps that speak MCP over HTTP can also connect straight to `http://127.0.0.1:8765/mcp` while the app is open. Everything stays on your computer: the server only accepts local connections.
 
 To undo it: `uv run chorus mcp-install --remove`. To see what it would change: `--dry-run`.
 
@@ -108,6 +108,7 @@ To undo it: `uv run chorus mcp-install --remove`. To see what it would change: `
 | `CHORUS_DEVICE` | auto | `cpu` to skip the NVIDIA GPU (the GPU needs `uv sync --extra gpu`) |
 | `CHORUS_STT_MODEL_MLX` / `_FASTER` | — | Exact repo/model (overrides the profile) |
 | `CHORUS_MCP_NO_AUTOSTART` | — | `1` so the MCP bridge never starts the app in the background (it transcribes in its own process instead) |
+| `CHORUS_IDLE_MINUTES` | `5` | Minutes without use before an app started by the MCP closes itself (one you open yourself never does) |
 
 Chorus used to be called VoxLocal: the old `VOXLOCAL_*` variables still work.
 

@@ -84,7 +84,7 @@ Registra Chorus en todas las apps de IA que encuentre en tu computadora, para to
 | `transcribe(path, language?, word_timestamps?)` | Transcribe un archivo local. Devuelve texto, idioma, duración y rutas a txt/srt/vtt/md/json. |
 | `status()` | Motor, modelo y dispositivo. |
 
-**Un modelo para todas las sesiones.** Todas tus sesiones de IA hablan con la misma app de Chorus, así que el modelo se carga una vez (no una por chat). Si la app está cerrada, la primera petición la arranca en segundo plano y se cierra sola tras 30 minutos sin uso. Las apps que hablan MCP por HTTP también pueden conectarse directo a `http://127.0.0.1:8765/mcp` mientras la app está abierta. Todo se queda en tu computadora: el servidor solo acepta conexiones locales.
+**Un modelo para todas las sesiones.** Todas tus sesiones de IA hablan con la misma app de Chorus, así que el modelo se carga una vez (no una por chat). Si la app está cerrada, la primera petición la arranca en segundo plano y se cierra sola tras 5 minutos sin uso (`CHORUS_IDLE_MINUTES` lo cambia). Volver a cargarla tarda unos 2 segundos con GPU. Las apps que hablan MCP por HTTP también pueden conectarse directo a `http://127.0.0.1:8765/mcp` mientras la app está abierta. Todo se queda en tu computadora: el servidor solo acepta conexiones locales.
 
 Para deshacerlo: `uv run chorus mcp-install --remove`. Para ver qué cambiaría: `--dry-run`.
 
@@ -108,6 +108,7 @@ Para deshacerlo: `uv run chorus mcp-install --remove`. Para ver qué cambiaría:
 | `CHORUS_DEVICE` | auto | `cpu` para no usar la GPU NVIDIA (la GPU necesita `uv sync --extra gpu`) |
 | `CHORUS_STT_MODEL_MLX` / `_FASTER` | — | Repo/modelo exacto (sobrescribe el perfil) |
 | `CHORUS_MCP_NO_AUTOSTART` | — | `1` para que el puente MCP nunca arranque la app en segundo plano (transcribe en su propio proceso) |
+| `CHORUS_IDLE_MINUTES` | `5` | Minutos sin uso tras los que se cierra una app que arrancó el MCP (la que abres tú nunca se cierra sola) |
 
 Chorus antes se llamaba VoxLocal: las variables `VOXLOCAL_*` siguen funcionando.
 

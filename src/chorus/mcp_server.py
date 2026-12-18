@@ -3,7 +3,7 @@
 Dos formas de usarlo, con el mismo modelo compartido:
 - HTTP: la app abierta lo sirve en http://127.0.0.1:8765/mcp (clientes que aceptan MCP por HTTP).
 - stdio: `chorus mcp` es un puente ligero hacia la app. Si la app no está abierta, la arranca en
-  segundo plano (se apaga sola tras un rato sin uso). Así varias sesiones de IA no cargan cada una
+  segundo plano (se cierra sola tras 5 minutos sin uso; CHORUS_IDLE_MINUTES lo cambia). Así varias sesiones de IA no cargan cada una
   su propia copia del modelo. Si no logra arrancarla, transcribe en su propio proceso.
 
 Registro en todas las apps de IA instaladas: `chorus mcp-install`.
@@ -26,8 +26,17 @@ from . import config
 
 # Si la transcripción es más larga, solo se devuelve el texto y las rutas (el JSON completo queda en disco)
 MAX_INLINE_SEGMENTS = 60
-# Minutos sin uso tras los que se apaga una app que arrancó el puente MCP (no la que abre el usuario)
-IDLE_MINUTES = 30
+
+
+def idle_minutes() -> float:
+    """Minutos sin uso tras los que se cierra una app que arrancó el puente MCP (nunca la que abre
+    el usuario). Corto a propósito: libera ~2 GB de RAM y ~1.3 GB de VRAM; volver a cargar el
+    modelo cuesta ~2 s con GPU y ~5 s en CPU. CHORUS_IDLE_MINUTES lo cambia."""
+    try:
+        return max(1.0, float(config.env("IDLE_MINUTES", "5")))
+    except ValueError:
+        return 5.0
+
 # Cabecera que exige la API local de transcripción por ruta: un navegador no puede enviarla a otra web
 CLIENT_HEADER = "X-Chorus-Client"
 
@@ -150,7 +159,7 @@ def _start_app() -> subprocess.Popen:
         kwargs["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
     else:
         kwargs["start_new_session"] = True
-    cmd = [sys.executable, "-m", "chorus.cli", "serve", "--idle-exit", str(IDLE_MINUTES)]
+    cmd = [sys.executable, "-m", "chorus.cli", "serve", "--idle-exit", f"{idle_minutes():g}"]
     return subprocess.Popen(cmd, env={**os.environ, "PYTHONUNBUFFERED": "1"}, **kwargs)
 
 

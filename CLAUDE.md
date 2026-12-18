@@ -25,7 +25,7 @@ uv run chorus transcribe archivo.mp4   # imprime segmentos en vivo
 - `src/chorus/jobs.py` — cola de un worker; cada `Job` acumula eventos con `Condition` para SSE.
 - `src/chorus/server.py` — FastAPI: `POST /api/transcribe`, `GET /api/jobs/{id}/events` (SSE, soporta Last-Event-ID), `WS /api/live`, `/api/history`, `/api/status`, `/api/files`.
 - `web/` — HTML/CSS/JS sin build (ES modules en `web/js/`). UI bilingüe en `i18n.js`.
-- `mcp_server.py` — tools `transcribe` y `status`. La app las sirve por HTTP en `/mcp` con su propio modelo; `chorus mcp` (stdio) es un puente ligero que reenvía a la app por `POST /api/local/transcribe` (exige la cabecera `X-Chorus-Client`) y, si no está abierta, la arranca en segundo plano con `serve --idle-exit 30`. Así todas las sesiones de IA comparten un modelo.
+- `mcp_server.py` — tools `transcribe` y `status`. La app las sirve por HTTP en `/mcp` con su propio modelo; `chorus mcp` (stdio) es un puente ligero que reenvía a la app por `POST /api/local/transcribe` (exige la cabecera `X-Chorus-Client`) y, si no está abierta, la arranca en segundo plano con `serve --idle-exit 5` (`CHORUS_IDLE_MINUTES`). Así todas las sesiones de IA comparten un modelo.
 - `mcp_install.py` — `chorus mcp-install`: registra el puente en Claude Code (scope user), Claude Desktop, Codex, Gemini CLI, Cursor y Windsurf; guarda `.bak` y no reescribe archivos que no puede leer.
 - `stt/cuda_libs.py` — carga cuBLAS (extra `gpu`, wheel nvidia-cublas-cu12) antes que CTranslate2; si la GPU falla, `FasterEngine` sigue en CPU y deja el motivo en `status.gpu_error`. GPU: `int8_float16` (cae a float16); CPU: núcleos físicos.
 - `config.env()` — variables `CHORUS_*`; las `VOXLOCAL_*` siguen funcionando (instalaciones previas).

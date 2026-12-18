@@ -21,7 +21,7 @@ TOOL_TIMEOUT_S = 3600  # un video largo en CPU puede tardar varios minutos
 
 # Ajustes del usuario que el puente y la app que arranca deben respetar: las apps de IA (sobre todo
 # las de escritorio en macOS) no heredan las variables de la terminal, así que van en el registro
-_SETTINGS = ("PORT", "HOST", "MODEL", "OUTPUT_DIR", "DEVICE", "STT_ENGINE", "STT_MODEL_MLX", "STT_MODEL_FASTER")
+_SETTINGS = ("PORT", "HOST", "MODEL", "IDLE_MINUTES", "OUTPUT_DIR", "DEVICE", "STT_ENGINE", "STT_MODEL_MLX", "STT_MODEL_FASTER")
 
 
 def _settings_env() -> dict:
