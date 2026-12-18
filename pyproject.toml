@@ -43,3 +43,11 @@ packages = ["src/chorus"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv]
+# El extra `gpu` debe resolverse a una versión de cuBLAS con paquete para Windows y Linux
+# (algunas versiones de nvidia-cublas-cu12 solo publican paquetes para Linux)
+required-environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
