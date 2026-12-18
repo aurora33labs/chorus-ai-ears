@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator
 
-_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="voxlocal-job")
+_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="chorus-job")
 _jobs: dict[str, "Job"] = {}
 _queue: list[str] = []
 _qlock = threading.Lock()
@@ -97,6 +97,12 @@ def submit(name: str, fn: Callable[[Job], Any], on_finish: Callable[[], None] | 
 
     _executor.submit(run)
     return job
+
+
+def busy() -> bool:
+    """Hay algún trabajo en cola o en curso."""
+    with _qlock:
+        return any(j.status in ("pending", "running") for j in _jobs.values())
 
 
 def get(job_id: str) -> Job | None:

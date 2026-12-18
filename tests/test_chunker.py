@@ -1,6 +1,6 @@
 import numpy as np
 
-from voxlocal.stt import chunker
+from chorus.stt import chunker
 
 from .conftest import SR, silence, tone
 

@@ -1,12 +1,15 @@
-# Instalador de VoxLocal para Windows (PowerShell).
-#   powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/aurora33labs/voxlocal/main/scripts/install.ps1 | iex"
-# Opciones (variables de entorno): VOXLOCAL_DIR, VOXLOCAL_REPO, VOXLOCAL_MODEL (rapido | preciso | ligero), VOXLOCAL_NO_START=1
+# Instalador de Chorus para Windows (PowerShell).
+#   powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/aurora33labs/chorus-ai-ears/main/scripts/install.ps1 | iex"
+# Opciones (variables de entorno): CHORUS_DIR, CHORUS_REPO, CHORUS_MODEL (rapido | preciso | ligero), CHORUS_NO_START=1
+# Los nombres anteriores VOXLOCAL_* también funcionan.
 $ErrorActionPreference = "Stop"
 
-$Repo  = if ($env:VOXLOCAL_REPO) { $env:VOXLOCAL_REPO } else { "https://github.com/aurora33labs/voxlocal.git" }
-$Dir   = if ($env:VOXLOCAL_DIR)  { $env:VOXLOCAL_DIR }  else { Join-Path $HOME "VoxLocal" }
+function Opt($name) { $v = [Environment]::GetEnvironmentVariable("CHORUS_$name"); if (-not $v) { $v = [Environment]::GetEnvironmentVariable("VOXLOCAL_$name") }; $v }
+
+$Repo  = if (Opt "REPO") { Opt "REPO" } else { "https://github.com/aurora33labs/chorus-ai-ears.git" }
+$Dir   = if (Opt "DIR")  { Opt "DIR" }  else { Join-Path $HOME "Chorus" }
 $ModelArgs = @()
-if ($env:VOXLOCAL_MODEL) { $ModelArgs = @("--model", $env:VOXLOCAL_MODEL) }
+if (Opt "MODEL") { $ModelArgs = @("--model", (Opt "MODEL")) }
 
 function Say($msg) { Write-Host "`n-> $msg" -ForegroundColor Cyan }
 
@@ -22,13 +25,13 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 
 if (-not (Test-Path (Join-Path $Dir "pyproject.toml"))) {
-  Say "Descargando VoxLocal en $Dir..."
+  Say "Descargando Chorus en $Dir..."
   if (Get-Command git -ErrorAction SilentlyContinue) {
     git clone --depth 1 $Repo $Dir
   } else {
-    $zip = Join-Path $env:TEMP "voxlocal.zip"
+    $zip = Join-Path $env:TEMP "chorus.zip"
     Invoke-WebRequest "$($Repo -replace '\.git$','')/archive/refs/heads/main.zip" -OutFile $zip
-    $tmp = Join-Path $env:TEMP "voxlocal-src"
+    $tmp = Join-Path $env:TEMP "chorus-src"
     if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
     Expand-Archive $zip $tmp
     Move-Item (Get-ChildItem $tmp | Select-Object -First 1).FullName $Dir
@@ -37,18 +40,32 @@ if (-not (Test-Path (Join-Path $Dir "pyproject.toml"))) {
 Set-Location $Dir
 
 Say "Instalando dependencias (Python 3.12 incluido)..."
-uv sync --no-dev
+$Extras = @()
+$HasGpu = $false
+try {
+  # PowerShell 5.1 con ErrorAction=Stop convierte el stderr de un programa en error: se aísla
+  $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+  if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+    $null = nvidia-smi -L 2>$null
+    $HasGpu = ($LASTEXITCODE -eq 0)
+  }
+} catch { $HasGpu = $false } finally { $ErrorActionPreference = $prev }
+if ($HasGpu) {
+  Say "GPU NVIDIA detectada: se instalan sus librerias CUDA (~550 MB, unas 10 veces mas rapido)..."
+  $Extras = @("--extra", "gpu")
+}
+uv sync --no-dev @Extras
 
 Say "Descargando el modelo de Whisper (solo la primera vez)..."
-uv run voxlocal @ModelArgs setup
+uv run chorus @ModelArgs setup
 
 Say "Verificando..."
-uv run voxlocal @ModelArgs doctor
+uv run chorus @ModelArgs doctor
 
 Say "Creando acceso directo en el Escritorio..."
-uv run voxlocal @ModelArgs install-launcher
+uv run chorus @ModelArgs install-launcher
 
-if (-not $env:VOXLOCAL_NO_START) {
-  Say "Abriendo VoxLocal en el navegador (Ctrl+C para cerrar)..."
-  uv run voxlocal @ModelArgs serve --open
+if (-not (Opt "NO_START")) {
+  Say "Abriendo Chorus en el navegador (Ctrl+C para cerrar)..."
+  uv run chorus @ModelArgs serve --open
 }

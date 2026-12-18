@@ -96,7 +96,7 @@ def get_engine() -> Engine:
 
 
 def warmup_async():
-    threading.Thread(target=lambda: _safe(get_engine), daemon=True, name="voxlocal-warmup").start()
+    threading.Thread(target=lambda: _safe(get_engine), daemon=True, name="chorus-warmup").start()
 
 
 def _safe(fn):
@@ -114,6 +114,7 @@ def info() -> dict:
         "model": config.model_for(name),
         "profile": config.MODEL_PROFILE,
         "device": getattr(_engine, "device", None),
+        "gpu_error": getattr(_engine, "gpu_error", None),  # GPU NVIDIA presente pero sin librerías CUDA
         "cached": model_cached(),
     }
 

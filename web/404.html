@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B0A13">
   <meta name="robots" content="noindex">
-  <title>404 · VoxLocal</title>
+  <title>404 · Chorus</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/SpaceGrotesk-400-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
@@ -41,9 +41,9 @@
 
   <div class="nf">
     <header class="nf-top">
-      <a class="brand" href="/" aria-label="VoxLocal by aurora33">
+      <a class="brand" href="/" aria-label="Chorus by aurora33">
         <svg class="logo" aria-hidden="true"><use href="#vl-logo"/></svg>
-        <span class="brand-text"><span class="brand-name">VoxLocal</span><span class="brand-by mono">by aurora33</span></span>
+        <span class="brand-text"><span class="brand-name">Chorus</span><span class="brand-by mono">by aurora33</span></span>
       </a>
       <div class="lang-switch mono" role="group" aria-label="Interface language" data-i18n-aria="uiLanguage">
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
@@ -56,10 +56,10 @@
         <canvas id="aurora" class="aurora" aria-hidden="true"></canvas>
         <p class="nf-code reveal" aria-hidden="true">404</p>
         <h1 id="nf-title" class="nf-title" data-i18n="nfTitle">This page drifted out of range.</h1>
-        <p class="nf-text" data-i18n="nfText">The address doesn’t exist on this VoxLocal. Your transcripts are safe — they live on your computer.</p>
+        <p class="nf-text" data-i18n="nfText">The address doesn’t exist on this Chorus. Your transcripts are safe — they live on your computer.</p>
         <code id="nf-path" class="nf-path mono"></code>
         <div class="nf-actions">
-          <a class="cta" href="/"><span data-i18n="nfHome">Back to VoxLocal</span> <span aria-hidden="true">→</span></a>
+          <a class="cta" href="/"><span data-i18n="nfHome">Back to Chorus</span> <span aria-hidden="true">→</span></a>
         </div>
       </section>
     </main>
@@ -73,10 +73,10 @@
     const fx = mountAurora(document.getElementById("aurora"));
     fx.setEnergy(1.15);
     applyI18n();
-    document.title = "404 · VoxLocal";
+    document.title = "404 · Chorus";
     document.getElementById("nf-path").textContent = location.pathname;
     document.querySelectorAll(".lang-switch [data-lang]").forEach((b) =>
-      b.addEventListener("click", () => { setLang(b.dataset.lang); document.title = "404 · VoxLocal"; }));
+      b.addEventListener("click", () => { setLang(b.dataset.lang); document.title = "404 · Chorus"; }));
     const stage = document.querySelector(".nf-stage");
     stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); fx.setPointer((e.clientX - r.left) / r.width); });
     stage.addEventListener("pointerleave", () => fx.setPointer(null));

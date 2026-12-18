@@ -32,7 +32,7 @@ setMode("file");
 bindModeSwitch(setMode);
 
 // Riel colapsable en escritorio (se recuerda)
-const SIDEBAR_KEY = "voxlocal.sidebar";
+const SIDEBAR_KEY = "chorus.sidebar";
 function setCollapsed(on) {
   document.documentElement.classList.toggle("collapsed", on);
   $("#collapse-btn").setAttribute("aria-pressed", on);
@@ -40,7 +40,7 @@ function setCollapsed(on) {
   $("#collapse-btn").title = t(on ? "expand" : "collapse");
   localStorage.setItem(SIDEBAR_KEY, on ? "1" : "0");
 }
-setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "1");
+setCollapsed((localStorage.getItem(SIDEBAR_KEY) ?? localStorage.getItem("voxlocal.sidebar")) === "1");
 $("#collapse-btn").addEventListener("click", () => setCollapsed(!document.documentElement.classList.contains("collapsed")));
 
 // Atajos: N = nueva transcripción · / = filtrar historial
@@ -84,10 +84,13 @@ async function pollStatus() {
     pill.className = `pill ${model.state}`;
     const label = { ready: "modelReady", loading: "modelLoading", downloading: "modelDownloading", error: "modelError", idle: "modelIdle" }[model.state];
     $("#model-text").textContent = t(label);
-    pill.title = [model.model, model.device, model.error].filter(Boolean).join(" · ");
+    // GPU NVIDIA presente pero sin librerías CUDA: funciona en CPU, mucho más lento
+    pill.title = [model.model, model.device, model.error, model.gpu_error && t("gpuMissing")].filter(Boolean).join(" · ");
     if (model.state !== "ready") statusTimer = setTimeout(pollStatus, 1500);
   } catch {
     statusTimer = setTimeout(pollStatus, 3000);
   }
 }
 pollStatus();
+// Latido: con una pestaña abierta, una app arrancada por el MCP no se cierra sola por inactividad
+setInterval(() => fetch("/api/status", { cache: "no-store" }).catch(() => {}), 5 * 60 * 1000);

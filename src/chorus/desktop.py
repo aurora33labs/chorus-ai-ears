@@ -10,6 +10,6 @@ Boceto:
 
     def run():
         threading.Thread(target=server.run, daemon=True).start()
-        webview.create_window("VoxLocal", f"http://{config.HOST}:{config.PORT}", width=1000, height=760)
+        webview.create_window("Chorus", f"http://{config.HOST}:{config.PORT}", width=1000, height=760)
         webview.start()  # gui="gtk" | "qt" para forzar backend en Linux
 """

@@ -37,7 +37,7 @@ jobs:
         run: |
           uv run python -c "
           import importlib, imageio_ffmpeg
-          from voxlocal import stt
+          from chorus import stt
           name = stt.engine_name()
           importlib.import_module('mlx_whisper' if name == 'mlx' else 'faster_whisper')
           print('motor:', name)
@@ -45,4 +45,13 @@ jobs:
           "
 
       - name: CLI
-        run: uv run voxlocal --help
+        run: uv run chorus --help
+
+      # La GPU no se puede probar en CI, pero sí que el extra `gpu` se instala y sus librerías
+      # se cargan sin romper nada (en Windows, por DLL; en Linux, con ctypes)
+      - name: Extra gpu (librerías CUDA)
+        if: runner.os != 'macOS'
+        run: |
+          uv sync --extra gpu
+          uv run python -c "from chorus.stt import cuda_libs; print('cargadas:', cuda_libs.preload())"
+          uv run chorus doctor || true  # sin modelo descargado sale con 1; aquí solo interesa la línea del motor

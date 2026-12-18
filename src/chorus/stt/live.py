@@ -8,6 +8,7 @@ Lógica pura (sin red) para poder probarla: el servidor llama `add()` con el aud
 """
 
 import threading
+import time
 from typing import Callable
 
 import numpy as np
@@ -58,6 +59,7 @@ class LiveSession:
         self._buf = np.zeros(0, dtype=np.float32)
         self._offset = 0  # muestra absoluta de _buf[0]
         self._last_partial_len = 0
+        self._partial_cost = 0.0  # segundos que tardó el último parcial (CPU ~3 s, GPU ~0.15 s)
         self._last_partial_text = ""
         self._last_final_end: int | None = None
         self._prompt: str | None = None
@@ -146,9 +148,14 @@ class LiveSession:
             cut = (lo + int(np.argmin(smooth))) * hop
             return [self._final(cut, first_voice)]
 
-        if n - self._last_partial_len >= self.partial_every:
+        # Parcial cada `partial_every` de audio nuevo, pero nunca más seguido de lo que tarda en
+        # calcularse: en CPU, pedirlos cada 0.8 s amontonaba trabajo y retrasaba el texto final.
+        gap = max(self.partial_every, int(self._partial_cost * 1.25 * self.sr))
+        if n - self._last_partial_len >= gap:
             self._last_partial_len = n
+            t0 = time.monotonic()
             text = self._run(buf[first_voice:])
+            self._partial_cost = time.monotonic() - t0
             if text and text != self._last_partial_text:
                 self._last_partial_text = text
                 return [{"type": "partial", "text": text}]

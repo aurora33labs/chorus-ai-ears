@@ -1,6 +1,6 @@
 [project]
-name = "voxlocal"
-version = "0.2.0"
+name = "chorus-ai-ears"
+version = "0.3.0"
 description = "Transcripción local de video y audio (español / inglés) con resultados en streaming, dictado en vivo y servidor MCP."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -21,6 +21,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# GPU NVIDIA en Windows y Linux: cuBLAS de CUDA 12 para CTranslate2 (~550 MB). `uv sync --extra gpu`.
+# Sin él, faster-whisper corre en CPU (unas 10 veces más lento). cuDNN no hizo falta para Whisper
+# (probado en RTX 3080); si una GPU lo pidiera, `uv pip install nvidia-cudnn-cu12` y se carga solo.
+gpu = ["nvidia-cublas-cu12; sys_platform != 'darwin'"]
 # Ventana nativa (ver docs/NATIVE.md). Aún no usada.
 desktop = ["pywebview>=5.0"]
 
@@ -28,14 +32,14 @@ desktop = ["pywebview>=5.0"]
 dev = ["pytest>=8", "httpx>=0.27"]
 
 [project.scripts]
-voxlocal = "voxlocal.cli:main"
+chorus = "chorus.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/voxlocal"]
+packages = ["src/chorus"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

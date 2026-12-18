@@ -1,4 +1,4 @@
-from voxlocal import formats
+from chorus import formats
 
 SEGS = [{"start": 0.0, "end": 1.5, "text": "Hola"}, {"start": 3661.25, "end": 3662.0, "text": "adiós"}]
 

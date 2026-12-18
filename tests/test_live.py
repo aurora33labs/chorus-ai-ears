@@ -1,6 +1,6 @@
 import numpy as np
 
-from voxlocal.stt.live import LiveSession
+from chorus.stt.live import LiveSession
 
 from .conftest import FakeEngine, silence, tone
 
@@ -48,3 +48,26 @@ def test_hallucination_filtered():
     s = LiveSession(hallucinate)
     finals = [e for e in feed(s, np.concatenate([tone(1), silence(1.2)])) if e["type"] == "final"]
     assert finals and finals[0]["text"] == ""
+
+
+def test_parciales_se_espacian_si_transcribir_es_lento(monkeypatch):
+    import time as _time
+
+    from chorus.stt import live as live_mod
+
+    calls = []
+    clock = {"t": 0.0}
+
+    def slow(audio, language, prompt):
+        calls.append(len(audio))
+        clock["t"] += 3.0  # cada parcial "tarda" 3 s, como en CPU
+        return {"language": "es", "segments": [{"text": f"frase {len(calls)}"}]}
+
+    monkeypatch.setattr(live_mod.time, "monotonic", lambda: clock["t"])
+    s = LiveSession(slow, "es")
+    for _ in range(40):  # 4 s de voz continua en trozos de 0.1 s
+        s.add(tone(0.1))
+        s.poll()
+    # Con 0.8 s entre parciales serían ~5; con el espaciado adaptativo, 1 o 2
+    assert 1 <= len(calls) <= 2
+    assert _time is not None

@@ -3,17 +3,23 @@
 import os
 from pathlib import Path
 
+
+def env(name: str, default: str = "") -> str:
+    """CHORUS_<name>; si no existe, el nombre anterior VOXLOCAL_<name> (instalaciones previas)."""
+    return os.environ.get(f"CHORUS_{name}") or os.environ.get(f"VOXLOCAL_{name}") or default
+
+
 ROOT = Path(__file__).resolve().parents[2]
 WEB_DIR = ROOT / "web"
-OUTPUT_DIR = Path(os.environ.get("VOXLOCAL_OUTPUT_DIR", ROOT / "outputs")).expanduser().resolve()
+OUTPUT_DIR = Path(env("OUTPUT_DIR") or ROOT / "outputs").expanduser().resolve()
 
-HOST = os.environ.get("VOXLOCAL_HOST", "127.0.0.1")
-PORT = int(os.environ.get("VOXLOCAL_PORT", "8765"))
+HOST = env("HOST", "127.0.0.1")
+PORT = int(env("PORT", "8765"))
 
 SAMPLE_RATE = 16000  # lo que espera Whisper
 
 # Motor STT: "mlx" (Apple Silicon) o "faster" (Windows / Linux / Intel). Vacío = autodetectar.
-STT_ENGINE = os.environ.get("VOXLOCAL_STT_ENGINE", "")
+STT_ENGINE = env("STT_ENGINE", "")
 
 # Perfiles de modelo: rapido (default), preciso, ligero.
 MODEL_PROFILES = {
@@ -21,10 +27,10 @@ MODEL_PROFILES = {
     "preciso": {"mlx": "mlx-community/whisper-large-v3-mlx", "faster": "large-v3", "size": "~3 GB"},
     "ligero": {"mlx": "mlx-community/whisper-small-mlx", "faster": "small", "size": "~480 MB"},
 }
-MODEL_PROFILE = os.environ.get("VOXLOCAL_MODEL", "rapido")
+MODEL_PROFILE = env("MODEL", "rapido")
 # Sobrescribir el repo/modelo exacto (opcional)
-STT_MODEL_MLX = os.environ.get("VOXLOCAL_STT_MODEL_MLX", "")
-STT_MODEL_FASTER = os.environ.get("VOXLOCAL_STT_MODEL_FASTER", "")
+STT_MODEL_MLX = env("STT_MODEL_MLX", "")
+STT_MODEL_FASTER = env("STT_MODEL_FASTER", "")
 
 LANGUAGES = {"es": "Español", "en": "English"}
 

@@ -37,6 +37,19 @@ def _desktop() -> Path:
     return home
 
 
+# Accesos directos con el nombre anterior de la app: se borran al crear los nuevos
+_OLD_NAMES = ("VoxLocal.bat", "VoxLocal.command", "voxlocal.desktop")
+
+
+def _remove_old(*dirs: Path) -> None:
+    for d in dirs:
+        for name in _OLD_NAMES:
+            try:
+                (d / name).unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
 def install(model: str | None = None) -> list[Path]:
     root = config.ROOT
     py = Path(sys.executable)  # python del .venv del proyecto
@@ -46,26 +59,29 @@ def install(model: str | None = None) -> list[Path]:
     desk.mkdir(parents=True, exist_ok=True)
 
     if sys.platform == "win32":
-        bat = desk / "VoxLocal.bat"
+        _remove_old(desk)
+        bat = desk / "Chorus.bat"
         bat.write_text(
-            f'@echo off\r\ntitle VoxLocal\r\ncd /d "{root}"\r\n"{py}" -m voxlocal.cli{extra} serve --open\r\npause\r\n',
+            f'@echo off\r\ntitle Chorus\r\ncd /d "{root}"\r\n"{py}" -m chorus.cli{extra} serve --open\r\npause\r\n',
             encoding="utf-8",
         )
         created.append(bat)
     elif sys.platform == "darwin":
-        cmd = desk / "VoxLocal.command"
-        cmd.write_text(f'#!/bin/bash\ncd "{root}"\nexec "{py}" -m voxlocal.cli{extra} serve --open\n')
+        _remove_old(desk)
+        cmd = desk / "Chorus.command"
+        cmd.write_text(f'#!/bin/bash\ncd "{root}"\nexec "{py}" -m chorus.cli{extra} serve --open\n')
         cmd.chmod(cmd.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
         created.append(cmd)
     else:
         entry = (
-            "[Desktop Entry]\nType=Application\nName=VoxLocal\nComment=Transcribir video y audio\n"
-            f'Exec=sh -c \'cd "{root}" && "{py}" -m voxlocal.cli{extra} serve --open\'\n'
+            "[Desktop Entry]\nType=Application\nName=Chorus\nComment=Transcribir video y audio en local\n"
+            f'Exec=sh -c \'cd "{root}" && "{py}" -m chorus.cli{extra} serve --open\'\n'
             "Terminal=true\nIcon=audio-input-microphone\nCategories=AudioVideo;Utility;\n"
         )
         apps = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "applications"
         apps.mkdir(parents=True, exist_ok=True)
-        for target in (apps / "voxlocal.desktop", desk / "voxlocal.desktop"):
+        _remove_old(apps, desk)
+        for target in (apps / "chorus.desktop", desk / "chorus.desktop"):
             target.write_text(entry)
             target.chmod(target.stat().st_mode | stat.S_IXUSR)
             created.append(target)

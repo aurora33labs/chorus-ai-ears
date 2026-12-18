@@ -39,7 +39,7 @@ class FakeEngine:
 
 @pytest.fixture
 def fake_engine(monkeypatch, tmp_path):
-    from voxlocal import config, stt
+    from chorus import config, stt
 
     eng = FakeEngine()
     monkeypatch.setattr(stt, "_engine", eng)

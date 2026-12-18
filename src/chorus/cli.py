@@ -1,4 +1,4 @@
-"""CLI: voxlocal serve | transcribe | setup | doctor | install-launcher | mcp."""
+"""CLI: chorus serve | transcribe | setup | doctor | install-launcher | mcp | mcp-install."""
 
 import argparse
 import json
@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None):
         except Exception:
             pass
 
-    p = argparse.ArgumentParser(prog="voxlocal", description="Transcripción local de video y audio (español / inglés).")
+    p = argparse.ArgumentParser(prog="chorus", description="Transcripción local de video y audio (español / inglés).")
     p.add_argument("--model", choices=["rapido", "preciso", "ligero"], help="Perfil de modelo (por defecto: rapido)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -27,6 +27,7 @@ def main(argv: list[str] | None = None):
     s.add_argument("--host", default=None)
     s.add_argument("--port", type=int, default=None)
     s.add_argument("--open", action="store_true", help="Abrir el navegador")
+    s.add_argument("--idle-exit", type=float, default=None, metavar="MIN", help="Cerrarse tras MIN minutos sin uso")
 
     t = sub.add_parser("transcribe", help="Transcribe uno o varios archivos de audio o video")
     t.add_argument("files", nargs="+")
@@ -38,16 +39,19 @@ def main(argv: list[str] | None = None):
     d = sub.add_parser("doctor", help="Verifica que todo esté instalado correctamente")
     d.add_argument("--json", action="store_true")
     sub.add_parser("install-launcher", help="Crea un acceso directo en el Escritorio")
-    sub.add_parser("mcp", help="Servidor MCP por stdio")
+    sub.add_parser("mcp", help="Servidor MCP por stdio (puente hacia la app)")
+    mi = sub.add_parser("mcp-install", help="Registra el MCP en las apps de IA instaladas (Claude, Codex, Gemini, Cursor…)")
+    mi.add_argument("--remove", action="store_true", help="Quitar el registro")
+    mi.add_argument("--dry-run", action="store_true", help="Solo mostrar qué cambiaría")
 
     a = p.parse_args(argv)
     if a.model:
-        os.environ["VOXLOCAL_MODEL"] = a.model
+        os.environ["CHORUS_MODEL"] = a.model
 
     if a.cmd == "serve":
         from . import config, server
 
-        server.run(a.host or config.HOST, a.port or config.PORT, a.open)
+        server.run(a.host or config.HOST, a.port or config.PORT, a.open, a.idle_exit)
 
     elif a.cmd == "transcribe":
         from . import stt
@@ -105,6 +109,11 @@ def main(argv: list[str] | None = None):
         from . import mcp_server
 
         mcp_server.run()
+
+    elif a.cmd == "mcp-install":
+        from . import mcp_install
+
+        sys.exit(mcp_install.main(remove=a.remove, dry_run=a.dry_run))
 
 
 if __name__ == "__main__":

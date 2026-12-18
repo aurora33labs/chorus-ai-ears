@@ -5,14 +5,14 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from voxlocal import media
+from chorus import media
 
 from .conftest import tone
 
 
 @pytest.fixture
 def client(fake_engine):
-    from voxlocal import server
+    from chorus import server
 
     with TestClient(server.app, base_url="http://localhost:8765") as c:
         yield c
@@ -92,6 +92,6 @@ def test_blocks_cross_origin_websocket(client):
 
 def test_branded_404_and_json_api_404(client):
     page = client.get("/no/such/page")
-    assert page.status_code == 404 and "VoxLocal" in page.text and "aurora33" in page.text
+    assert page.status_code == 404 and "Chorus" in page.text and "aurora33" in page.text
     api = client.get("/api/does-not-exist")
     assert api.status_code == 404 and api.headers["content-type"].startswith("application/json")

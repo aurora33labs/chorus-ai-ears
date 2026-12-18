@@ -1,6 +1,6 @@
 """model_cached: una descarga a medias no cuenta como modelo descargado."""
 
-from voxlocal import stt
+from chorus import stt
 
 REPO = "org/modelo"
 

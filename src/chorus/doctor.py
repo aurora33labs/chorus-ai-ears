@@ -1,4 +1,4 @@
-"""`voxlocal doctor`: verifica la instalación. Pensado para personas y para agentes (--json)."""
+"""`chorus doctor`: verifica la instalación. Pensado para personas y para agentes (--json)."""
 
 import json
 import platform
@@ -39,18 +39,43 @@ def _engine():
         import mlx.core as mx  # noqa: F401
 
         return True, f"mlx-whisper · Apple Silicon · modelo {config.model_for('mlx')}"
+    from .stt import cuda_libs
+
+    cuda_libs.preload()
     import ctranslate2
 
     gpu = ctranslate2.get_cuda_device_count()
-    dev = f"GPU NVIDIA ×{gpu}" if gpu else "CPU (sin GPU NVIDIA: más lento; considera --model ligero en equipos modestos)"
+    if config.env("DEVICE").lower() == "cpu":
+        dev = "CPU (forzado con CHORUS_DEVICE=cpu)"
+    elif not gpu:
+        dev = "CPU (sin GPU NVIDIA: más lento; considera --model ligero en equipos modestos)"
+    elif _cublas_ok():
+        dev = f"GPU NVIDIA ×{gpu} (CUDA)"
+    else:
+        # La GPU está pero CTranslate2 fallaría al usarla y la app caería a CPU (~10× más lento)
+        dev = f"GPU NVIDIA ×{gpu} sin las librerías CUDA: usará CPU. Para usar la GPU: `uv sync --no-dev --extra gpu`"
     return True, f"faster-whisper · {dev} · modelo {config.model_for('faster')}"
+
+
+def _cublas_ok() -> bool:
+    """¿Se puede abrir cuBLAS de CUDA 12, del sistema o del extra `gpu`? (es lo que pide CTranslate2)"""
+    import ctypes
+
+    names = ("cublas64_12.dll",) if sys.platform == "win32" else ("libcublas.so.12",)
+    for name in names:
+        try:
+            ctypes.CDLL(name)
+            return True
+        except OSError:
+            continue
+    return False
 
 
 def _model():
     from . import stt
 
     cached = stt.model_cached()
-    return cached, "descargado" if cached else "falta descargar: ejecuta `uv run voxlocal setup`"
+    return cached, "descargado" if cached else "falta descargar: ejecuta `uv run chorus setup`"
 
 
 def _outputs():
@@ -72,14 +97,14 @@ def _port():
         busy = s.connect_ex((config.HOST, config.PORT)) == 0
     if not busy:
         return True, f"{config.PORT} libre"
-    import urllib.request
+    from .mcp_server import app_status, is_chorus
 
-    try:
-        with urllib.request.urlopen(f"http://{config.HOST}:{config.PORT}/api/status", timeout=2) as r:
-            json.load(r)
-        return True, f"VoxLocal ya está corriendo en http://localhost:{config.PORT}"
-    except Exception:
-        return False, f"El puerto {config.PORT} lo usa otra app: usa VOXLOCAL_PORT=8766"
+    st = app_status(f"http://127.0.0.1:{config.PORT}", timeout=2)
+    if is_chorus(st):
+        return True, f"Chorus ya está corriendo en http://localhost:{config.PORT}"
+    if st is not None and st.get("version"):
+        return False, f"En el puerto {config.PORT} está abierto VoxLocal (la versión anterior): ciérralo"
+    return False, f"El puerto {config.PORT} lo usa otra app: usa CHORUS_PORT={config.PORT + 1}"
 
 
 CHECKS = [
@@ -99,8 +124,8 @@ def run(as_json: bool = False) -> int:
     if as_json:
         print(json.dumps({"ok": ok, "platform": platform.platform(), "checks": results}, ensure_ascii=False, indent=2))
     else:
-        print(f"VoxLocal · {platform.system()} {platform.machine()}")
+        print(f"Chorus · {platform.system()} {platform.machine()}")
         for r in results:
             print(f"  {'✓' if r['ok'] else '✗'} {r['check']:<18} {r['detail']}")
-        print("\nTodo listo. Abre la app con: uv run voxlocal serve --open" if ok else "\nHay puntos por resolver (✗).")
+        print("\nTodo listo. Abre la app con: uv run chorus serve --open" if ok else "\nHay puntos por resolver (✗).")
     return 0 if ok else 1

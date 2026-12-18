@@ -1,9 +1,9 @@
 const STRINGS = {
   es: {
-    docTitle: "VoxLocal · Transcribe video y audio en local", uiLanguage: "Idioma de la interfaz", spokenIn: "Idioma del audio",
+    docTitle: "Chorus · Transcribe video y audio en local", uiLanguage: "Idioma de la interfaz", spokenIn: "Idioma del audio",
     nfTitle: "Esta página se salió del espectro.",
-    nfText: "Esa dirección no existe en este VoxLocal. Tus transcripciones están a salvo: viven en tu computadora.",
-    nfHome: "Volver a VoxLocal",
+    nfText: "Esa dirección no existe en este Chorus. Tus transcripciones están a salvo: viven en tu computadora.",
+    nfHome: "Volver a Chorus",
     newLong: "Nueva transcripción", newShort: "Nueva", filterHistory: "Filtrar historial",
     collapse: "Contraer barra lateral", expand: "Expandir barra lateral",
     skip: "Saltar al contenido", privateShort: "Procesado en este equipo",
@@ -37,14 +37,15 @@ const STRINGS = {
     waiting: "El texto irá apareciendo aquí mientras se procesa…", noSpeech: "No se detectó voz.",
     modelReady: "Modelo listo", modelLoading: "Cargando modelo", modelDownloading: "Descargando modelo",
     modelError: "Error del modelo", modelIdle: "Modelo en espera",
+    gpuMissing: "Hay GPU NVIDIA pero faltan sus librerías CUDA: se usa la CPU (unas 10 veces más lento). Para usar la GPU: uv sync --no-dev --extra gpu",
     exportTxt: "Texto", exportSrt: "Subtítulos", exportVtt: "Subtítulos web", exportMd: "Markdown", exportJson: "Datos + tiempos",
     matches: "resultados", inProgress: "en proceso", dictation: "Dictado",
   },
   en: {
-    docTitle: "VoxLocal · Local video & audio transcription", uiLanguage: "Interface language", spokenIn: "Spoken in",
+    docTitle: "Chorus · Local video & audio transcription", uiLanguage: "Interface language", spokenIn: "Spoken in",
     nfTitle: "This page drifted out of range.",
-    nfText: "The address doesn’t exist on this VoxLocal. Your transcripts are safe — they live on your computer.",
-    nfHome: "Back to VoxLocal",
+    nfText: "The address doesn’t exist on this Chorus. Your transcripts are safe — they live on your computer.",
+    nfHome: "Back to Chorus",
     newLong: "New transcription", newShort: "New", filterHistory: "Filter history",
     collapse: "Collapse sidebar", expand: "Expand sidebar",
     skip: "Skip to content", privateShort: "Processed on this device",
@@ -78,14 +79,15 @@ const STRINGS = {
     waiting: "Text will appear here as it is processed…", noSpeech: "No speech detected.",
     modelReady: "Model ready", modelLoading: "Loading model", modelDownloading: "Downloading model",
     modelError: "Model error", modelIdle: "Model idle",
+    gpuMissing: "NVIDIA GPU found but its CUDA libraries are missing: using the CPU (about 10× slower). To use the GPU: uv sync --no-dev --extra gpu",
     exportTxt: "Text", exportSrt: "Subtitles", exportVtt: "Web subtitles", exportMd: "Markdown", exportJson: "Data + timings",
     matches: "matches", inProgress: "in progress", dictation: "Dictation",
   },
 };
 
 // Inglés por defecto; la elección del usuario se recuerda
-const KEY = "voxlocal.lang";
-let lang = localStorage.getItem(KEY);
+const KEY = "chorus.lang";
+let lang = localStorage.getItem(KEY) ?? localStorage.getItem("voxlocal.lang"); // nombre anterior de la app
 if (!STRINGS[lang]) lang = "en";
 
 export const t = (key) => STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
